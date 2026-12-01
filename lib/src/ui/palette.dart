@@ -39,6 +39,35 @@ class ConsolePalette {
 
   bool get isDark => brightness == Brightness.dark;
 
+  /// Page background behind cards. Slightly darker than [card] in light
+  /// mode, so cards stand out.
+  Color get canvas => isDark ? background : surface;
+
+  /// Card fill.
+  Color get card => isDark ? surface : background;
+
+  /// Soft, layered shadow for cards.
+  List<BoxShadow> get cardShadow => isDark
+      ? const [
+          BoxShadow(
+            color: Color(0x66000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ]
+      : const [
+          BoxShadow(
+            color: Color(0x0F101828),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+          BoxShadow(
+            color: Color(0x0A101828),
+            blurRadius: 2,
+            offset: Offset(0, 1),
+          ),
+        ];
+
   static const light = ConsolePalette(
     brightness: Brightness.light,
     background: Color(0xFFFFFFFF),
@@ -116,7 +145,7 @@ class ConsolePalette {
           primary: p.accent,
           surface: p.background,
         ),
-        scaffoldBackgroundColor: p.background,
+        scaffoldBackgroundColor: p.canvas,
         dividerColor: p.border,
         iconTheme: IconThemeData(color: p.text),
         appBarTheme: AppBarThemeData(

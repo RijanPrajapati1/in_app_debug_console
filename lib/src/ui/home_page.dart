@@ -72,12 +72,15 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
                 ],
                 Divider(height: 1, thickness: 1, color: p.border),
                 Expanded(
-                  child: switch (_tab) {
-                    ConsoleTab.logs => _buildLogList(scope),
-                    ConsoleTab.network => _buildNetworkList(scope),
-                    ConsoleTab.info => const InfoTab(),
-                    ConsoleTab.tools => const ToolsTab(),
-                  },
+                  child: ColoredBox(
+                    color: p.canvas,
+                    child: switch (_tab) {
+                      ConsoleTab.logs => _buildLogList(scope),
+                      ConsoleTab.network => _buildNetworkList(scope),
+                      ConsoleTab.info => const InfoTab(),
+                      ConsoleTab.tools => const ToolsTab(),
+                    },
+                  ),
                 ),
               ],
             ),
@@ -368,9 +371,9 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
     }
 
     return ListView.builder(
-      // Newest at the bottom, like a terminal.
-      reverse: true,
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+      // Newest first, at the top.
+      padding: EdgeInsets.only(
+          top: 12, bottom: 4 + MediaQuery.paddingOf(context).bottom),
       itemCount: visible.length,
       itemBuilder: (context, index) =>
           _LogTile(entry: visible[visible.length - 1 - index]),
@@ -449,8 +452,9 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
     }
 
     return ListView.builder(
-      reverse: true,
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+      // Newest first, at the top.
+      padding: EdgeInsets.only(
+          top: 12, bottom: 4 + MediaQuery.paddingOf(context).bottom),
       itemCount: visible.length,
       itemBuilder: (context, index) =>
           _NetworkTile(entry: visible[visible.length - 1 - index]),
@@ -473,56 +477,47 @@ class _LogTile extends StatelessWidget {
     final p = scope.palette;
     final color = p.level(entry.level);
 
-    return Material(
-      color: entry.level == LogLevel.error
-          ? color.withValues(alpha: p.isDark ? 0.08 : 0.05)
-          : Colors.transparent,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => LogDetailPage(entry: entry)),
-        ),
-        onLongPress: () => scope.copy(entry.toString(), 'Copied log'),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: p.border, width: 0.5)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return ConsoleCard(
+      accent: color,
+      highlight: entry.level == LogLevel.error,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => LogDetailPage(entry: entry)),
+      ),
+      onLongPress: () => scope.copy(entry.toString(), 'Copied log'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Pill(label: entry.level.name, color: color),
-                  if (entry.tag != null) ...[
-                    const SizedBox(width: 6),
-                    Pill(label: entry.tag!, color: p.muted),
-                  ],
-                  const SizedBox(width: 8),
-                  Text(
-                    formatTime(entry.time),
-                    style: consoleMono.copyWith(color: p.muted, fontSize: 11.5),
-                  ),
-                  const Spacer(),
-                  Icon(Icons.chevron_right, size: 18, color: p.muted),
-                ],
+              Pill(label: entry.level.name, color: color),
+              if (entry.tag != null) ...[
+                const SizedBox(width: 6),
+                Pill(label: entry.tag!, color: p.muted),
+              ],
+              const SizedBox(width: 8),
+              Text(
+                formatTime(entry.time),
+                style: consoleMono.copyWith(color: p.muted, fontSize: 11.5),
               ),
-              const SizedBox(height: 6),
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: Text(
-                  entry.message,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: consoleMono.copyWith(
-                    color: p.text,
-                    fontSize: 13,
-                    height: 1.45,
-                  ),
-                ),
-              ),
+              const Spacer(),
+              Icon(Icons.chevron_right, size: 18, color: p.muted),
             ],
           ),
-        ),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Text(
+              entry.message,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: consoleMono.copyWith(
+                color: p.text,
+                fontSize: 13,
+                height: 1.45,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -550,71 +545,62 @@ class _NetworkTile extends StatelessWidget {
         formatBytes(entry.responseSize),
     ].join('  ·  ');
 
-    return Material(
-      color: failed
-          ? p.error.withValues(alpha: p.isDark ? 0.08 : 0.05)
-          : Colors.transparent,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-              builder: (_) => NetworkDetailPage(entry: entry)),
-        ),
-        onLongPress: () => scope.copy(entry.uri.toString(), 'Copied URL'),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: p.border, width: 0.5)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return ConsoleCard(
+      accent: statusColor,
+      highlight: failed,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+            builder: (_) => NetworkDetailPage(entry: entry)),
+      ),
+      onLongPress: () => scope.copy(entry.uri.toString(), 'Copied URL'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Pill(label: entry.method, color: p.method(entry.method)),
-                  const SizedBox(width: 8),
-                  NetworkStatusLabel(entry: entry, color: statusColor),
-                  if (meta.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        meta,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: p.muted, fontSize: 12),
-                      ),
-                    ),
-                  ],
-                  const Spacer(),
-                  Text(
-                    formatTime(entry.startTime),
-                    style: consoleMono.copyWith(color: p.muted, fontSize: 11.5),
-                  ),
-                  Icon(Icons.chevron_right, size: 18, color: p.muted),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: Text(
-                  path.isEmpty ? '/' : path,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: consoleMono.copyWith(
-                    color: p.text,
-                    fontSize: 13,
-                    height: 1.4,
+              Pill(label: entry.method, color: p.method(entry.method)),
+              const SizedBox(width: 8),
+              NetworkStatusLabel(entry: entry, color: statusColor),
+              if (meta.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    meta,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: p.muted, fontSize: 12),
                   ),
                 ),
-              ),
-              const SizedBox(height: 2),
+              ],
+              const Spacer(),
               Text(
-                entry.uri.host,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: p.muted, fontSize: 12),
+                formatTime(entry.startTime),
+                style: consoleMono.copyWith(color: p.muted, fontSize: 11.5),
               ),
+              Icon(Icons.chevron_right, size: 18, color: p.muted),
             ],
           ),
-        ),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Text(
+              path.isEmpty ? '/' : path,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: consoleMono.copyWith(
+                color: p.text,
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            entry.uri.host,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: p.muted, fontSize: 12),
+          ),
+        ],
       ),
     );
   }

@@ -137,6 +137,19 @@ void main() {
       expect(find.text('second screen'), findsOneWidget);
     });
 
+    testWidgets('newest log is at the top', (tester) async {
+      final console = DebugConsole()
+        ..i('older log')
+        ..i('newer log');
+      await tester.pumpWidget(app(console));
+      await openConsole(tester);
+
+      expect(
+        tester.getTopLeft(find.text('newer log')).dy,
+        lessThan(tester.getTopLeft(find.text('older log')).dy),
+      );
+    });
+
     testWidgets('new logs appear while the console is open', (tester) async {
       final console = DebugConsole();
       await tester.pumpWidget(app(console));

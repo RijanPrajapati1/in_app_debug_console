@@ -216,6 +216,77 @@ class EmptyState extends StatelessWidget {
   }
 }
 
+/// A tappable list card with a border, soft shadow and a colored strip on
+/// the left.
+class ConsoleCard extends StatelessWidget {
+  const ConsoleCard({
+    super.key,
+    required this.child,
+    required this.accent,
+    this.highlight = false,
+    this.onTap,
+    this.onLongPress,
+  });
+
+  final Widget child;
+
+  /// Color of the strip on the left edge.
+  final Color accent;
+
+  /// Tints the card with [accent], for errors.
+  final bool highlight;
+
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ConsoleScope.of(context).palette;
+    final radius = BorderRadius.circular(14);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: p.cardShadow,
+        ),
+        child: Material(
+          color: highlight
+              ? Color.alphaBlend(
+                  accent.withValues(alpha: p.isDark ? 0.10 : 0.05), p.card)
+              : p.card,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(
+              color: highlight ? accent.withValues(alpha: 0.35) : p.border,
+            ),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            onLongPress: onLongPress,
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
+                  child: child,
+                ),
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 3,
+                  child: ColoredBox(color: accent),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A rounded card with a small title and an optional copy button.
 class SectionCard extends StatelessWidget {
   const SectionCard({
@@ -239,9 +310,10 @@ class SectionCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: padding,
       decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(12),
+        color: p.card,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: p.border),
+        boxShadow: p.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
