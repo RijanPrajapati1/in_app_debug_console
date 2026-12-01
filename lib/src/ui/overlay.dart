@@ -60,13 +60,10 @@ class DebugConsoleOverlay extends StatefulWidget {
 
 class _DebugConsoleOverlayState extends State<DebugConsoleOverlay>
     with WidgetsBindingObserver {
-  static const double _buttonSize = 52;
-
   final _childKey = GlobalKey();
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _tools = DevTools();
 
-  Offset? _buttonPosition;
   bool _isOpen = false;
 
   /// Set by the bulb button. Null means "use [DebugConsoleOverlay.themeMode]".
@@ -245,16 +242,8 @@ class _DebugConsoleOverlayState extends State<DebugConsoleOverlay>
     final child = KeyedSubtree(key: _childKey, child: widget.child);
     if (!widget.enabled) return child;
 
-    final screen = MediaQuery.sizeOf(context);
     final brightness = _brightnessOverride ?? _defaultBrightness(context);
     final palette = ConsolePalette.of(brightness);
-
-    final maxX = math.max(0.0, screen.width - _buttonSize);
-    final maxY = math.max(0.0, screen.height - _buttonSize);
-    final start = _buttonPosition ??
-        Offset(screen.width - _buttonSize - 16, screen.height * 0.62);
-    final position =
-        Offset(start.dx.clamp(0.0, maxX), start.dy.clamp(0.0, maxY));
 
     return Stack(
       textDirection: TextDirection.ltr,
@@ -267,6 +256,19 @@ class _DebugConsoleOverlayState extends State<DebugConsoleOverlay>
             top: MediaQuery.paddingOf(context).top,
             child: IgnorePointer(child: PerformanceOverlay.allEnabled()),
           ),
+        // Kept in the tree while the console is open, so it remembers where
+        // you dragged it.
+        Positioned.fill(
+          child: Visibility(
+            visible: !_isOpen,
+            maintainState: true,
+            child: _FloatingButton(
+              console: _console,
+              palette: palette,
+              onTap: _open,
+            ),
+          ),
+        ),
         if (_isOpen)
           Positioned.fill(
             child: ConsoleScope(
@@ -282,26 +284,6 @@ class _DebugConsoleOverlayState extends State<DebugConsoleOverlay>
                   navigatorKey: _navigatorKey,
                   toast: _toast,
                 ),
-              ),
-            ),
-          )
-        else
-          Positioned(
-            left: position.dx,
-            top: position.dy,
-            child: GestureDetector(
-              onPanUpdate: (details) => setState(() {
-                final next = position + details.delta;
-                _buttonPosition = Offset(
-                  next.dx.clamp(0.0, maxX),
-                  next.dy.clamp(0.0, maxY),
-                );
-              }),
-              child: _ConsoleButton(
-                console: _console,
-                palette: palette,
-                size: _buttonSize,
-                onTap: _open,
               ),
             ),
           ),
@@ -393,18 +375,146 @@ class _ConsoleShell extends StatelessWidget {
 // Floating button
 // -----------------------------------------------------------------------------
 
+/// The draggable button. It has its own state so dragging only rebuilds the
+/// button, not the app under it.
+class _FloatingButton extends StatefulWidget {
+  const _FloatingButton({
+    required this.console,
+    required this.palette,
+    required this.onTap,
+  });
+
+  final DebugConsole console;
+  final ConsolePalette palette;
+  final VoidCallback onTap;
+
+  @override
+  State<_FloatingButton> createState() => _FloatingButtonState();
+}
+
+class _FloatingButtonState extends State<_FloatingButton>
+    with SingleTickerProviderStateMixin {
+  static const double _size = 52;
+  static const double _margin = 12;
+
+  /// Null until the user drags it: then it starts at the top right.
+  Offset? _position;
+  bool _dragging = false;
+
+  late final AnimationController _settle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+  )..addListener(() => setState(() => _position = _settleAnimation!.value));
+  Animation<Offset>? _settleAnimation;
+
+  @override
+  void dispose() {
+    _settle.dispose();
+    super.dispose();
+  }
+
+  /// Where the button may go: inside the safe area, away from the edges.
+  Rect _bounds(Size area, EdgeInsets padding) {
+    final left = padding.left + _margin;
+    final top = padding.top + _margin;
+    return Rect.fromLTRB(
+      left,
+      top,
+      math.max(left, area.width - padding.right - _margin - _size),
+      math.max(top, area.height - padding.bottom - _margin - _size),
+    );
+  }
+
+  Offset _clamp(Offset p, Rect b) =>
+      Offset(p.dx.clamp(b.left, b.right), p.dy.clamp(b.top, b.bottom));
+
+  /// Top right, just below where an app bar usually is.
+  Offset _defaultPosition(Rect b, EdgeInsets padding) =>
+      Offset(b.right, padding.top + kToolbarHeight + 8);
+
+  void _onDragEnd(DragEndDetails details, Rect bounds) {
+    final from = _position!;
+    final vx = details.velocity.pixelsPerSecond.dx;
+    // A quick flick picks the side it was thrown to, otherwise the closest.
+    final goRight = vx.abs() > 400 ? vx > 0 : from.dx > bounds.center.dx;
+    final vy = details.velocity.pixelsPerSecond.dy;
+    final to = _clamp(
+      Offset(goRight ? bounds.right : bounds.left, from.dy + vy * 0.08),
+      bounds,
+    );
+    _settleAnimation = Tween(begin: from, end: to).animate(
+      CurvedAnimation(parent: _settle, curve: Curves.easeOutCubic),
+    );
+    setState(() => _dragging = false);
+    _settle.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = MediaQuery.paddingOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bounds = _bounds(constraints.biggest, padding);
+        final position =
+            _clamp(_position ?? _defaultPosition(bounds, padding), bounds);
+
+        return Stack(
+          children: [
+            Positioned(
+              left: position.dx,
+              top: position.dy,
+              child: GestureDetector(
+                onPanStart: (_) {
+                  _settle.stop();
+                  setState(() {
+                    _dragging = true;
+                    _position = position;
+                  });
+                },
+                onPanUpdate: (details) => setState(() {
+                  _position = _clamp(_position! + details.delta, bounds);
+                }),
+                onPanEnd: (details) => _onDragEnd(details, bounds),
+                onPanCancel: () => setState(() => _dragging = false),
+                child: AnimatedScale(
+                  scale: _dragging ? 1.1 : 1,
+                  duration: const Duration(milliseconds: 140),
+                  curve: Curves.easeOut,
+                  child: RepaintBoundary(
+                    child: _ConsoleButton(
+                      console: widget.console,
+                      palette: widget.palette,
+                      size: _size,
+                      lifted: _dragging,
+                      onTap: widget.onTap,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _ConsoleButton extends StatelessWidget {
   const _ConsoleButton({
     required this.console,
     required this.palette,
     required this.size,
     required this.onTap,
+    this.lifted = false,
   });
 
   final DebugConsole console;
   final ConsolePalette palette;
   final double size;
   final VoidCallback onTap;
+
+  /// Bigger shadow while being dragged.
+  final bool lifted;
 
   @override
   Widget build(BuildContext context) {
@@ -423,8 +533,9 @@ class _ConsoleButton extends StatelessWidget {
               children: [
                 Material(
                   color: palette.buttonBackground,
-                  elevation: 6,
+                  elevation: lifted ? 12 : 6,
                   shadowColor: Colors.black54,
+                  animationDuration: const Duration(milliseconds: 140),
                   borderRadius: BorderRadius.circular(16),
                   child: InkWell(
                     onTap: onTap,

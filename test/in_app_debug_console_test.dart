@@ -264,12 +264,32 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('button starts on the right side', (tester) async {
+    testWidgets('button starts at the top right', (tester) async {
       await tester.pumpWidget(app(DebugConsole()));
+      final size = tester.view.physicalSize / tester.view.devicePixelRatio;
       final center = tester.getCenter(find.byIcon(Icons.terminal));
-      final width =
-          tester.view.physicalSize.width / tester.view.devicePixelRatio;
-      expect(center.dx, greaterThan(width / 2));
+      expect(center.dx, greaterThan(size.width * 0.8));
+      expect(center.dy, lessThan(size.height * 0.3));
+    });
+
+    testWidgets('dragged button settles on the nearest edge', (tester) async {
+      await tester.pumpWidget(app(DebugConsole()));
+      final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+
+      // Drag most of the way to the left and down, then let go.
+      await tester.drag(
+        find.byIcon(Icons.terminal),
+        Offset(-size.width * 0.7, 200),
+      );
+      await tester.pumpAndSettle();
+
+      final center = tester.getCenter(find.byIcon(Icons.terminal));
+      expect(center.dx, lessThan(size.width * 0.1));
+      expect(center.dy, greaterThan(size.height * 0.3));
+
+      // Still opens with a tap after dragging.
+      await openConsole(tester);
+      expect(find.byKey(const ValueKey('debug-console-panel')), findsOneWidget);
     });
 
     testWidgets('shows nothing when disabled', (tester) async {
