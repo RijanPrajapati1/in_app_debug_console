@@ -278,11 +278,20 @@ class _DebugConsoleOverlayState extends State<DebugConsoleOverlay>
               onToggleTheme: () => _toggleBrightness(brightness),
               onClose: _close,
               showToast: _showToast,
-              child: Theme(
-                data: palette.theme,
-                child: _ConsoleShell(
-                  navigatorKey: _navigatorKey,
-                  toast: _toast,
+              // The console brings its own localizations and theme, so it
+              // works whichever Material library version the app uses.
+              child: Localizations(
+                locale: const Locale('en', 'US'),
+                delegates: const [
+                  DefaultMaterialLocalizations.delegate,
+                  DefaultWidgetsLocalizations.delegate,
+                ],
+                child: Theme(
+                  data: palette.theme,
+                  child: _ConsoleShell(
+                    navigatorKey: _navigatorKey,
+                    toast: _toast,
+                  ),
                 ),
               ),
             ),
@@ -323,7 +332,7 @@ class _ConsoleShell extends StatelessWidget {
           HeroControllerScope.none(
             child: Navigator(
               key: navigatorKey,
-              onGenerateInitialRoutes: (_, __) => [
+              onGenerateInitialRoutes: (_, _) => [
                 MaterialPageRoute<void>(
                   builder: (_) => const ConsoleHomePage(),
                 ),

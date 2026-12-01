@@ -210,7 +210,7 @@ class _SummaryStrip extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         itemCount: items.length,
-        separatorBuilder: (_, __) => Container(
+        separatorBuilder: (_, _) => Container(
           width: 1,
           margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
           color: p.border,
