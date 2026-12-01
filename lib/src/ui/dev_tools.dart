@@ -43,8 +43,15 @@ class DevTools extends ChangeNotifier {
   }
 
   void _repaintApp() {
-    // Same thing DevTools does: rebuild and repaint everything.
-    WidgetsBinding.instance.reassembleApplication();
+    // Same thing DevTools does: repaint everything so the flag shows up.
+    void visit(RenderObject child) {
+      child.markNeedsPaint();
+      child.visitChildren(visit);
+    }
+
+    for (final view in RendererBinding.instance.renderViews) {
+      view.visitChildren(visit);
+    }
     notifyListeners();
   }
 

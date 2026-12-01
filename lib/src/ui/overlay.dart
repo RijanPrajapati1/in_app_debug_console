@@ -75,6 +75,7 @@ class _DebugConsoleOverlayState extends State<DebugConsoleOverlay>
   /// Added to the app's current screen while the console is open, so the
   /// back button closes the console instead of that screen.
   LocalHistoryEntry? _backEntry;
+  ModalRoute<dynamic>? _backRoute;
 
   String? _toast;
   Timer? _toastTimer;
@@ -94,9 +95,14 @@ class _DebugConsoleOverlayState extends State<DebugConsoleOverlay>
     _tools.removeListener(_onToolsChanged);
     _tools.dispose();
     _toastTimer?.cancel();
+    // Wait until the current frame is done before changing the app's route.
     final entry = _backEntry;
+    final route = _backRoute;
     _backEntry = null;
-    if (entry != null) scheduleMicrotask(entry.remove);
+    _backRoute = null;
+    if (entry != null && route != null) {
+      scheduleMicrotask(() => _removeBackEntry(entry, route));
+    }
     super.dispose();
   }
 
@@ -159,19 +165,28 @@ class _DebugConsoleOverlayState extends State<DebugConsoleOverlay>
       onRemove: _onBackEntryRemoved,
     );
     _backEntry = entry;
+    _backRoute = route;
     route.addLocalHistoryEntry(entry);
   }
 
   void _detachBackHandler() {
     final entry = _backEntry;
+    final route = _backRoute;
     _backEntry = null;
-    entry?.remove();
+    _backRoute = null;
+    if (entry != null && route != null) _removeBackEntry(entry, route);
+  }
+
+  static void _removeBackEntry(LocalHistoryEntry entry, ModalRoute route) {
+    // The app may have closed that screen already.
+    if (route.navigator != null && route.isActive) entry.remove();
   }
 
   void _onBackEntryRemoved() {
     // Null means we removed it ourselves in _detachBackHandler.
     if (_backEntry == null) return;
     _backEntry = null;
+    _backRoute = null;
     if (!_isOpen) return;
     _goBack();
     // Still open (a detail page was closed): keep catching the back button.

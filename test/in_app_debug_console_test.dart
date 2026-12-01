@@ -228,6 +228,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PerformanceOverlay), findsOneWidget);
 
+      await tester.drag(find.text('Slow animations'), const Offset(0, -400));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Turn everything off'));
       await tester.pumpAndSettle();
       expect(debugPaintSizeEnabled, isFalse);
@@ -237,12 +239,12 @@ void main() {
     testWidgets('info tab shows device details', (tester) async {
       await tester.pumpWidget(app(DebugConsole()));
       await openConsole(tester);
-      await tester.tap(find.text('Info'));
+      await tester.tap(find.text('Info').first);
       await tester.pumpAndSettle();
 
       expect(find.text('Build mode'), findsOneWidget);
       expect(find.text('Debug'), findsOneWidget);
-      expect(find.text('Pixel ratio'), findsOneWidget);
+      expect(find.text('Frames / sec'), findsOneWidget);
 
       // Closing stops the once-a-second refresh timer.
       await tester.tap(find.byTooltip('Close'));
