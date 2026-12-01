@@ -85,7 +85,8 @@ class DebugConsole extends ChangeNotifier {
       () {
         final previousOnError = FlutterError.onError;
         FlutterError.onError = (details) {
-          target.e(details.exceptionAsString(), details.exception, details.stack);
+          target.e(
+              details.exceptionAsString(), details.exception, details.stack);
           previousOnError?.call(details);
         };
         body();

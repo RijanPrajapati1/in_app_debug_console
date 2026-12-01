@@ -13,6 +13,14 @@ class ExampleApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Debug console example',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.indigo,
+        brightness: Brightness.dark,
+      ),
+      // Follows the device setting. The console matches it automatically.
+      themeMode: ThemeMode.system,
       builder: (context, child) => DebugConsoleOverlay(child: child!),
       home: const HomePage(),
     );

@@ -53,7 +53,7 @@ void main() {
       expect(find.text('warning message'), findsOneWidget);
 
       // Level filter chip.
-      await tester.tap(find.text('warning'));
+      await tester.tap(find.text('Warning'));
       await tester.pumpAndSettle();
       expect(find.text('info message'), findsNothing);
       expect(find.text('warning message'), findsOneWidget);
@@ -80,6 +80,41 @@ void main() {
       console.e('late error');
       await tester.pumpAndSettle();
       expect(find.text('late error'), findsOneWidget);
+    });
+
+    testWidgets('follows the app theme and the bulb switches it',
+        (tester) async {
+      Color panelColor() => tester
+          .widget<Material>(find.byKey(const ValueKey('debug-console-panel')))
+          .color!;
+
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(brightness: Brightness.dark),
+        builder: (context, child) =>
+            DebugConsoleOverlay(console: DebugConsole(), child: child!),
+        home: const Scaffold(),
+      ));
+      await tester.tap(find.byIcon(Icons.terminal));
+      await tester.pumpAndSettle();
+
+      final darkColor = panelColor();
+      expect(darkColor.computeLuminance(), lessThan(0.1));
+
+      await tester.tap(find.byTooltip('Switch to light mode'));
+      await tester.pumpAndSettle();
+      expect(panelColor().computeLuminance(), greaterThan(0.9));
+
+      await tester.tap(find.byTooltip('Switch to dark mode'));
+      await tester.pumpAndSettle();
+      expect(panelColor(), darkColor);
+    });
+
+    testWidgets('button starts on the right side', (tester) async {
+      await tester.pumpWidget(app(DebugConsole()));
+      final center = tester.getCenter(find.byIcon(Icons.terminal));
+      final width =
+          tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      expect(center.dx, greaterThan(width / 2));
     });
 
     testWidgets('shows nothing when disabled', (tester) async {
