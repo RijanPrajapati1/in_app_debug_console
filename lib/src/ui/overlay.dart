@@ -1,0 +1,460 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../debug_console.dart';
+import '../log_entry.dart';
+import 'dev_tools.dart';
+import 'home_page.dart';
+import 'palette.dart';
+import 'scope.dart';
+
+/// Which colors the console uses.
+enum ConsoleThemeMode {
+  /// Match the app's theme. Apps that use `ThemeMode.system` therefore follow
+  /// the device setting.
+  auto,
+
+  /// Always light.
+  light,
+
+  /// Always dark.
+  dark,
+}
+
+/// Shows a draggable button on top of your app that opens the debug console.
+///
+/// Put it in `MaterialApp.builder` so it appears on every screen:
+///
+/// ```dart
+/// MaterialApp(
+///   builder: (context, child) => DebugConsoleOverlay(child: child!),
+/// )
+/// ```
+class DebugConsoleOverlay extends StatefulWidget {
+  const DebugConsoleOverlay({
+    super.key,
+    required this.child,
+    this.enabled = kDebugMode,
+    this.console,
+    this.themeMode = ConsoleThemeMode.auto,
+  });
+
+  final Widget child;
+
+  /// When false, only [child] is shown. Defaults to debug builds only.
+  final bool enabled;
+
+  /// The console to show. Defaults to [DebugConsole.instance].
+  final DebugConsole? console;
+
+  /// The console's starting colors. Users can still switch with the bulb
+  /// button in the console header.
+  final ConsoleThemeMode themeMode;
+
+  @override
+  State<DebugConsoleOverlay> createState() => _DebugConsoleOverlayState();
+}
+
+class _DebugConsoleOverlayState extends State<DebugConsoleOverlay>
+    with WidgetsBindingObserver {
+  static const double _buttonSize = 52;
+
+  final _childKey = GlobalKey();
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  final _tools = DevTools();
+
+  Offset? _buttonPosition;
+  bool _isOpen = false;
+
+  /// Set by the bulb button. Null means "use [DebugConsoleOverlay.themeMode]".
+  Brightness? _brightnessOverride;
+
+  /// Added to the app's current screen while the console is open, so the
+  /// back button closes the console instead of that screen.
+  LocalHistoryEntry? _backEntry;
+
+  String? _toast;
+  Timer? _toastTimer;
+
+  DebugConsole get _console => widget.console ?? DebugConsole.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _tools.addListener(_onToolsChanged);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _tools.removeListener(_onToolsChanged);
+    _tools.dispose();
+    _toastTimer?.cancel();
+    final entry = _backEntry;
+    _backEntry = null;
+    if (entry != null) scheduleMicrotask(entry.remove);
+    super.dispose();
+  }
+
+  void _onToolsChanged() => setState(() {});
+
+  // ---------------------------------------------------------------------------
+  // Opening, closing and the back button
+  // ---------------------------------------------------------------------------
+
+  void _open() {
+    setState(() => _isOpen = true);
+    _attachBackHandler();
+  }
+
+  void _close() {
+    _detachBackHandler();
+    setState(() => _isOpen = false);
+  }
+
+  /// Back pressed: go back inside the console first, then close it.
+  void _goBack() {
+    final navigator = _navigatorKey.currentState;
+    if (navigator != null && navigator.canPop()) {
+      navigator.pop();
+    } else {
+      _close();
+    }
+  }
+
+  NavigatorState? _findAppNavigator() {
+    NavigatorState? found;
+    void visit(Element element) {
+      if (found != null) return;
+      if (element is StatefulElement && element.state is NavigatorState) {
+        found = element.state as NavigatorState;
+        return;
+      }
+      element.visitChildren(visit);
+    }
+
+    final root = _childKey.currentContext;
+    if (root is Element) visit(root);
+    return found;
+  }
+
+  void _attachBackHandler() {
+    if (_backEntry != null) return;
+    final navigator = _findAppNavigator();
+    if (navigator == null) return;
+    Route<dynamic>? top;
+    navigator.popUntil((route) {
+      top = route;
+      return true; // stops right away, nothing is popped
+    });
+    final route = top;
+    if (route is! ModalRoute) return;
+
+    final entry = LocalHistoryEntry(
+      impliesAppBarDismissal: false,
+      onRemove: _onBackEntryRemoved,
+    );
+    _backEntry = entry;
+    route.addLocalHistoryEntry(entry);
+  }
+
+  void _detachBackHandler() {
+    final entry = _backEntry;
+    _backEntry = null;
+    entry?.remove();
+  }
+
+  void _onBackEntryRemoved() {
+    // Null means we removed it ourselves in _detachBackHandler.
+    if (_backEntry == null) return;
+    _backEntry = null;
+    if (!_isOpen) return;
+    _goBack();
+    // Still open (a detail page was closed): keep catching the back button.
+    if (_isOpen) scheduleMicrotask(_attachBackHandler);
+  }
+
+  // Fallback for apps where no Navigator was found.
+  @override
+  Future<bool> didPopRoute() async {
+    if (!_isOpen || _backEntry != null) return false;
+    _goBack();
+    return true;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Theme and toast
+  // ---------------------------------------------------------------------------
+
+  Brightness _defaultBrightness(BuildContext context) {
+    switch (widget.themeMode) {
+      case ConsoleThemeMode.light:
+        return Brightness.light;
+      case ConsoleThemeMode.dark:
+        return Brightness.dark;
+      case ConsoleThemeMode.auto:
+        final appTheme = Theme.of(context);
+        final hasAppTheme =
+            context.findAncestorWidgetOfExactType<Theme>() != null;
+        if (hasAppTheme) return appTheme.brightness;
+        return MediaQuery.maybePlatformBrightnessOf(context) ??
+            Brightness.light;
+    }
+  }
+
+  void _toggleBrightness(Brightness current) {
+    final next =
+        current == Brightness.dark ? Brightness.light : Brightness.dark;
+    setState(() {
+      // Switching back to the default goes back to following the app.
+      _brightnessOverride = next == _defaultBrightness(context) ? null : next;
+    });
+  }
+
+  void _showToast(String message) {
+    _toastTimer?.cancel();
+    setState(() => _toast = message);
+    _toastTimer = Timer(const Duration(milliseconds: 1600), () {
+      if (mounted) setState(() => _toast = null);
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    final child = KeyedSubtree(key: _childKey, child: widget.child);
+    if (!widget.enabled) return child;
+
+    final screen = MediaQuery.sizeOf(context);
+    final brightness = _brightnessOverride ?? _defaultBrightness(context);
+    final palette = ConsolePalette.of(brightness);
+
+    final maxX = math.max(0.0, screen.width - _buttonSize);
+    final maxY = math.max(0.0, screen.height - _buttonSize);
+    final start = _buttonPosition ??
+        Offset(screen.width - _buttonSize - 16, screen.height * 0.62);
+    final position =
+        Offset(start.dx.clamp(0.0, maxX), start.dy.clamp(0.0, maxY));
+
+    return Stack(
+      textDirection: TextDirection.ltr,
+      children: [
+        child,
+        if (_tools.performanceOverlay)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: MediaQuery.paddingOf(context).top,
+            child: IgnorePointer(child: PerformanceOverlay.allEnabled()),
+          ),
+        if (_isOpen)
+          Positioned.fill(
+            child: ConsoleScope(
+              console: _console,
+              palette: palette,
+              tools: _tools,
+              onToggleTheme: () => _toggleBrightness(brightness),
+              onClose: _close,
+              showToast: _showToast,
+              child: Theme(
+                data: palette.theme,
+                child: _ConsoleShell(
+                  navigatorKey: _navigatorKey,
+                  toast: _toast,
+                ),
+              ),
+            ),
+          )
+        else
+          Positioned(
+            left: position.dx,
+            top: position.dy,
+            child: GestureDetector(
+              onPanUpdate: (details) => setState(() {
+                final next = position + details.delta;
+                _buttonPosition = Offset(
+                  next.dx.clamp(0.0, maxX),
+                  next.dy.clamp(0.0, maxY),
+                );
+              }),
+              child: _ConsoleButton(
+                console: _console,
+                palette: palette,
+                size: _buttonSize,
+                onTap: _open,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Shell: the console's own Navigator plus the toast
+// -----------------------------------------------------------------------------
+
+class _ConsoleShell extends StatelessWidget {
+  const _ConsoleShell({required this.navigatorKey, required this.toast});
+
+  final GlobalKey<NavigatorState> navigatorKey;
+  final String? toast;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ConsoleScope.of(context).palette;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, (1 - t) * 32),
+          child: child,
+        ),
+      ),
+      child: Stack(
+        children: [
+          // Detail pages are pushed onto this Navigator, separate from the
+          // app's own.
+          HeroControllerScope.none(
+            child: Navigator(
+              key: navigatorKey,
+              onGenerateInitialRoutes: (_, __) => [
+                MaterialPageRoute<void>(
+                  builder: (_) => const ConsoleHomePage(),
+                ),
+              ],
+            ),
+          ),
+          if (toast != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 24 + MediaQuery.paddingOf(context).bottom,
+              child: IgnorePointer(
+                child: Center(
+                  child: Material(
+                    color: p.buttonBackground,
+                    elevation: 6,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 9),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.check_circle,
+                              size: 16, color: p.buttonForeground),
+                          const SizedBox(width: 8),
+                          Text(
+                            toast!,
+                            style: TextStyle(
+                              color: p.buttonForeground,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Floating button
+// -----------------------------------------------------------------------------
+
+class _ConsoleButton extends StatelessWidget {
+  const _ConsoleButton({
+    required this.console,
+    required this.palette,
+    required this.size,
+    required this.onTap,
+  });
+
+  final DebugConsole console;
+  final ConsolePalette palette;
+  final double size;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: console,
+      builder: (context, _) {
+        final errors =
+            console.entries.where((e) => e.level == LogLevel.error).length;
+        return Semantics(
+          button: true,
+          label: 'Open debug console',
+          child: SizedBox.square(
+            dimension: size,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Material(
+                  color: palette.buttonBackground,
+                  elevation: 6,
+                  shadowColor: Colors.black54,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    onTap: onTap,
+                    borderRadius: BorderRadius.circular(16),
+                    child: Center(
+                      child: Icon(
+                        Icons.terminal,
+                        color: palette.buttonForeground,
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                ),
+                if (errors > 0)
+                  Positioned(
+                    top: -6,
+                    right: -6,
+                    child: IgnorePointer(
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 20),
+                        height: 20,
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDC2626),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: Text(
+                          errors > 99 ? '99+' : '$errors',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

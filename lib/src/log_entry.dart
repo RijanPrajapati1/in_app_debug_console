@@ -9,6 +9,7 @@ class LogEntry {
     DateTime? time,
     this.error,
     this.stackTrace,
+    this.tag,
   }) : time = time ?? DateTime.now();
 
   final LogLevel level;
@@ -17,10 +18,14 @@ class LogEntry {
   final Object? error;
   final StackTrace? stackTrace;
 
+  /// Optional short label shown next to the level, for example `route`.
+  final String? tag;
+
   @override
   String toString() {
+    final tagText = tag == null ? '' : ' [$tag]';
     final buffer = StringBuffer(
-      '[${time.toIso8601String()}] ${level.name.toUpperCase()}: $message',
+      '[${time.toIso8601String()}] ${level.name.toUpperCase()}$tagText: $message',
     );
     if (error != null) buffer.write('\nError: $error');
     if (stackTrace != null) buffer.write('\n$stackTrace');
