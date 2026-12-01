@@ -572,10 +572,6 @@ class _NetworkTile extends StatelessWidget {
                 ),
               ],
               const Spacer(),
-              Text(
-                formatTime(entry.startTime),
-                style: consoleMono.copyWith(color: p.muted, fontSize: 11.5),
-              ),
               Icon(Icons.chevron_right, size: 18, color: p.muted),
             ],
           ),
@@ -594,11 +590,25 @@ class _NetworkTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            entry.uri.host,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: p.muted, fontSize: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  entry.uri.host,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: p.muted, fontSize: 12),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Text(
+                  formatTime(entry.startTime),
+                  style: consoleMono.copyWith(color: p.muted, fontSize: 11.5),
+                ),
+              ),
+            ],
           ),
         ],
       ),

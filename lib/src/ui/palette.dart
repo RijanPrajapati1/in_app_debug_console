@@ -154,11 +154,21 @@ class ConsolePalette {
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
-          titleTextStyle: TextStyle(
-            color: p.text,
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-          ),
+          // Based on the theme's title style so the font family is set.
+          titleTextStyle: Typography.material2021()
+              .englishLike
+              .titleLarge!
+              .merge(
+                (p.isDark
+                        ? Typography.material2021().white
+                        : Typography.material2021().black)
+                    .titleLarge,
+              )
+              .copyWith(
+                color: p.text,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+              ),
         ),
         tabBarTheme: TabBarThemeData(
           labelColor: p.text,
