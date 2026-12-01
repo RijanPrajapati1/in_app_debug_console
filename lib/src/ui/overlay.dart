@@ -219,8 +219,9 @@ class _DebugConsoleOverlayState extends State<DebugConsoleOverlay>
   }
 
   void _toggleBrightness(Brightness current) {
-    final next =
-        current == Brightness.dark ? Brightness.light : Brightness.dark;
+    final next = current == Brightness.dark
+        ? Brightness.light
+        : Brightness.dark;
     setState(() {
       // Switching back to the default goes back to following the app.
       _brightnessOverride = next == _defaultBrightness(context) ? null : next;
@@ -352,12 +353,17 @@ class _ConsoleShell extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 9),
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.check_circle,
-                              size: 16, color: p.buttonForeground),
+                          Icon(
+                            Icons.check_circle,
+                            size: 16,
+                            color: p.buttonForeground,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             toast!,
@@ -451,9 +457,10 @@ class _FloatingButtonState extends State<_FloatingButton>
       Offset(goRight ? bounds.right : bounds.left, from.dy + vy * 0.08),
       bounds,
     );
-    _settleAnimation = Tween(begin: from, end: to).animate(
-      CurvedAnimation(parent: _settle, curve: Curves.easeOutCubic),
-    );
+    _settleAnimation = Tween(
+      begin: from,
+      end: to,
+    ).animate(CurvedAnimation(parent: _settle, curve: Curves.easeOutCubic));
     setState(() => _dragging = false);
     _settle.forward(from: 0);
   }
@@ -464,8 +471,10 @@ class _FloatingButtonState extends State<_FloatingButton>
     return LayoutBuilder(
       builder: (context, constraints) {
         final bounds = _bounds(constraints.biggest, padding);
-        final position =
-            _clamp(_position ?? _defaultPosition(bounds, padding), bounds);
+        final position = _clamp(
+          _position ?? _defaultPosition(bounds, padding),
+          bounds,
+        );
 
         return Stack(
           children: [
@@ -530,8 +539,9 @@ class _ConsoleButton extends StatelessWidget {
     return ListenableBuilder(
       listenable: console,
       builder: (context, _) {
-        final errors =
-            console.entries.where((e) => e.level == LogLevel.error).length;
+        final errors = console.entries
+            .where((e) => e.level == LogLevel.error)
+            .length;
         return Semantics(
           button: true,
           label: 'Open debug console',

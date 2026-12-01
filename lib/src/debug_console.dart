@@ -49,13 +49,15 @@ class DebugConsole extends ChangeNotifier {
     StackTrace? stackTrace,
     String? tag,
   }) {
-    _entries.add(LogEntry(
-      level: level,
-      message: message,
-      error: error,
-      stackTrace: stackTrace,
-      tag: tag,
-    ));
+    _entries.add(
+      LogEntry(
+        level: level,
+        message: message,
+        error: error,
+        stackTrace: stackTrace,
+        tag: tag,
+      ),
+    );
     if (_entries.length > maxEntries) {
       _entries.removeRange(0, _entries.length - maxEntries);
     }
@@ -115,8 +117,9 @@ class DebugConsole extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   /// Logs screen changes. Add it to `MaterialApp.navigatorObservers`.
-  late final NavigatorObserver navigatorObserver =
-      DebugConsoleRouteObserver(this);
+  late final NavigatorObserver navigatorObserver = DebugConsoleRouteObserver(
+    this,
+  );
 
   // ---------------------------------------------------------------------------
 
@@ -154,7 +157,10 @@ class DebugConsole extends ChangeNotifier {
         final previousOnError = FlutterError.onError;
         FlutterError.onError = (details) {
           target.e(
-              details.exceptionAsString(), details.exception, details.stack);
+            details.exceptionAsString(),
+            details.exception,
+            details.stack,
+          );
           previousOnError?.call(details);
         };
         body();

@@ -18,7 +18,11 @@ class ToolsTab extends StatelessWidget {
       listenable: tools,
       builder: (context, _) => ListView(
         padding: EdgeInsets.fromLTRB(
-            16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
+          16,
+          16,
+          16,
+          16 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           if (!kDebugMode)
             Container(
@@ -63,7 +67,8 @@ class ToolsTab extends StatelessWidget {
                 _ToolSwitch(
                   icon: Icons.show_chart,
                   title: 'Performance overlay',
-                  subtitle: 'Frame-time graphs on top of the app. '
+                  subtitle:
+                      'Frame-time graphs on top of the app. '
                       'Red bars are slow frames.',
                   value: tools.performanceOverlay,
                   onChanged: (v) => tools.performanceOverlay = v,
@@ -94,8 +99,10 @@ class ToolsTab extends StatelessWidget {
             child: TextButton.icon(
               onPressed: tools.reset,
               icon: Icon(Icons.restart_alt, size: 18, color: p.accent),
-              label: Text('Turn everything off',
-                  style: TextStyle(color: p.accent)),
+              label: Text(
+                'Turn everything off',
+                style: TextStyle(color: p.accent),
+              ),
             ),
           ),
           const SizedBox(height: 4),
@@ -153,8 +160,11 @@ class _ToolSwitch extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style:
-                        TextStyle(color: p.muted, fontSize: 12, height: 1.35),
+                    style: TextStyle(
+                      color: p.muted,
+                      fontSize: 12,
+                      height: 1.35,
+                    ),
                   ),
                 ],
               ),

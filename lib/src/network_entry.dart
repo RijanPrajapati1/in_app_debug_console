@@ -13,9 +13,9 @@ class NetworkEntry {
     required this.uri,
     DateTime? startTime,
     Map<String, String>? requestHeaders,
-  })  : method = method.toUpperCase(),
-        startTime = startTime ?? DateTime.now(),
-        requestHeaders = requestHeaders ?? {};
+  }) : method = method.toUpperCase(),
+       startTime = startTime ?? DateTime.now(),
+       requestHeaders = requestHeaders ?? {};
 
   final String method;
   final Uri uri;
@@ -87,7 +87,8 @@ class NetworkEntry {
         b.writeln('Status: failed ($error)');
       case NetworkStatus.completed:
         b.writeln(
-            'Status: $statusCode ${reasonPhrase ?? ''} (${duration!.inMilliseconds} ms)');
+          'Status: $statusCode ${reasonPhrase ?? ''} (${duration!.inMilliseconds} ms)',
+        );
     }
     void section(String title, Map<String, String> headers, String? body) {
       b.writeln('\n$title headers:');

@@ -71,8 +71,8 @@ class _InfoTabState extends State<InfoTab> {
     final buildMode = kReleaseMode
         ? 'Release'
         : kProfileMode
-            ? 'Profile'
-            : 'Debug';
+        ? 'Profile'
+        : 'Debug';
 
     final app = <String, String>{
       'Build mode': buildMode,
@@ -93,7 +93,7 @@ class _InfoTabState extends State<InfoTab> {
       'Orientation': media.orientation.name,
       'Safe area':
           'top ${padding.top.toStringAsFixed(0)}, bottom ${padding.bottom.toStringAsFixed(0)}, '
-              'left ${padding.left.toStringAsFixed(0)}, right ${padding.right.toStringAsFixed(0)}',
+          'left ${padding.left.toStringAsFixed(0)}, right ${padding.right.toStringAsFixed(0)}',
       'Text scale': '${media.textScaler.scale(1).toStringAsFixed(2)}×',
       'Device theme': media.platformBrightness.name,
     };
@@ -103,24 +103,27 @@ class _InfoTabState extends State<InfoTab> {
     double avg(Duration Function(FrameTiming) pick) => _frames.isEmpty
         ? 0
         : _frames.map((f) => pick(f).inMicroseconds).reduce((a, b) => a + b) /
-            _frames.length /
-            1000;
+              _frames.length /
+              1000;
     final buildMs = avg((f) => f.buildDuration);
     final rasterMs = avg((f) => f.rasterDuration);
     final slowFrames = _frames
-        .where((f) =>
-            f.buildDuration.inMicroseconds / 1000 > budgetMs ||
-            f.rasterDuration.inMicroseconds / 1000 > budgetMs)
+        .where(
+          (f) =>
+              f.buildDuration.inMicroseconds / 1000 > budgetMs ||
+              f.rasterDuration.inMicroseconds / 1000 > budgetMs,
+        )
         .length;
-    final idle = _lastFrameBatch == null ||
+    final idle =
+        _lastFrameBatch == null ||
         DateTime.now().difference(_lastFrameBatch!) >
             const Duration(seconds: 2);
 
     Color timeColor(double ms) => ms > budgetMs
         ? p.error
         : ms > budgetMs * 0.75
-            ? p.warning
-            : p.success;
+        ? p.warning
+        : p.success;
 
     final current = currentMemoryBytes();
     final peak = peakMemoryBytes();
@@ -130,7 +133,11 @@ class _InfoTabState extends State<InfoTab> {
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
-          16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
+        16,
+        16,
+        16,
+        16 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         SectionCard(
           title: 'Performance',

@@ -106,19 +106,19 @@ class ConsolePalette {
       brightness == Brightness.dark ? dark : light;
 
   Color level(LogLevel level) => switch (level) {
-        LogLevel.debug => debug,
-        LogLevel.info => info,
-        LogLevel.warning => warning,
-        LogLevel.error => error,
-      };
+    LogLevel.debug => debug,
+    LogLevel.info => info,
+    LogLevel.warning => warning,
+    LogLevel.error => error,
+  };
 
   Color method(String method) => switch (method) {
-        'GET' => info,
-        'POST' => success,
-        'PUT' || 'PATCH' => warning,
-        'DELETE' => error,
-        _ => debug,
-      };
+    'GET' => info,
+    'POST' => success,
+    'PUT' || 'PATCH' => warning,
+    'DELETE' => error,
+    _ => debug,
+  };
 
   Color status(NetworkEntry entry) {
     if (entry.status == NetworkStatus.failed) return error;
@@ -138,66 +138,66 @@ class ConsolePalette {
   ThemeData get theme => isDark ? _darkTheme : _lightTheme;
 
   static ThemeData _buildTheme(ConsolePalette p) => ThemeData(
-        brightness: p.brightness,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: p.accent,
-          brightness: p.brightness,
-          primary: p.accent,
-          surface: p.background,
-        ),
-        scaffoldBackgroundColor: p.canvas,
-        dividerColor: p.border,
-        iconTheme: IconThemeData(color: p.text),
-        appBarTheme: AppBarThemeData(
-          backgroundColor: p.background,
-          foregroundColor: p.text,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          surfaceTintColor: Colors.transparent,
-          // Based on the theme's title style so the font family is set.
-          titleTextStyle: Typography.material2021()
-              .englishLike
-              .titleLarge!
-              .merge(
-                (p.isDark
-                        ? Typography.material2021().white
-                        : Typography.material2021().black)
-                    .titleLarge,
-              )
-              .copyWith(
-                color: p.text,
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-              ),
-        ),
-        tabBarTheme: TabBarThemeData(
-          labelColor: p.text,
-          unselectedLabelColor: p.muted,
-          indicatorColor: p.accent,
-          dividerColor: p.border,
-          labelStyle:
-              const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          unselectedLabelStyle:
-              const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-        ),
-        popupMenuTheme: PopupMenuThemeData(
-          color: p.surface,
-          textStyle: TextStyle(color: p.text, fontSize: 14),
-        ),
-        switchTheme: SwitchThemeData(
-          thumbColor: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.selected) ? Colors.white : p.muted),
-          trackColor: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.selected) ? p.accent : p.surface),
-          trackOutlineColor: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.selected)
-                  ? Colors.transparent
-                  : p.border),
-        ),
-        textSelectionTheme: TextSelectionThemeData(
-          cursorColor: p.accent,
-          selectionColor: p.accent.withValues(alpha: 0.3),
-          selectionHandleColor: p.accent,
-        ),
-      );
+    brightness: p.brightness,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: p.accent,
+      brightness: p.brightness,
+      primary: p.accent,
+      surface: p.background,
+    ),
+    scaffoldBackgroundColor: p.canvas,
+    dividerColor: p.border,
+    iconTheme: IconThemeData(color: p.text),
+    appBarTheme: AppBarThemeData(
+      backgroundColor: p.background,
+      foregroundColor: p.text,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      // Based on the theme's title style so the font family is set.
+      titleTextStyle: Typography.material2021().englishLike.titleLarge!
+          .merge(
+            (p.isDark
+                    ? Typography.material2021().white
+                    : Typography.material2021().black)
+                .titleLarge,
+          )
+          .copyWith(color: p.text, fontSize: 17, fontWeight: FontWeight.w600),
+    ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: p.text,
+      unselectedLabelColor: p.muted,
+      indicatorColor: p.accent,
+      dividerColor: p.border,
+      labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      unselectedLabelStyle: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: p.surface,
+      textStyle: TextStyle(color: p.text, fontSize: 14),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ? Colors.white : p.muted,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ? p.accent : p.surface,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? Colors.transparent
+            : p.border,
+      ),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: p.accent,
+      selectionColor: p.accent.withValues(alpha: 0.3),
+      selectionHandleColor: p.accent,
+    ),
+  );
 }

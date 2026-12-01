@@ -102,15 +102,15 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
 
     final (copyText, copyMessage, clear) = switch (_tab) {
       ConsoleTab.logs => (
-          logs == 0 ? null : console.export(),
-          logs == 1 ? 'Copied 1 log' : 'Copied $logs logs',
-          logs == 0 ? null : console.clear,
-        ),
+        logs == 0 ? null : console.export(),
+        logs == 1 ? 'Copied 1 log' : 'Copied $logs logs',
+        logs == 0 ? null : console.clear,
+      ),
       ConsoleTab.network => (
-          requests == 0 ? null : console.exportNetwork(),
-          requests == 1 ? 'Copied 1 request' : 'Copied $requests requests',
-          requests == 0 ? null : console.clearNetwork,
-        ),
+        requests == 0 ? null : console.exportNetwork(),
+        requests == 1 ? 'Copied 1 request' : 'Copied $requests requests',
+        requests == 0 ? null : console.clearNetwork,
+      ),
       _ => (null, '', null),
     };
     final showListActions =
@@ -174,11 +174,13 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
   Widget _buildTabs(ConsoleScope scope) {
     final p = scope.palette;
     final console = scope.console;
-    final errors =
-        console.entries.where((e) => e.level == LogLevel.error).length;
+    final errors = console.entries
+        .where((e) => e.level == LogLevel.error)
+        .length;
     final failedRequests = console.network
-        .where((e) =>
-            e.status == NetworkStatus.failed || (e.statusCode ?? 0) >= 400)
+        .where(
+          (e) => e.status == NetworkStatus.failed || (e.statusCode ?? 0) >= 400,
+        )
         .length;
 
     Widget tab(ConsoleTab tab, String label, IconData icon, int alerts) {
@@ -205,8 +207,9 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
                         ),
                       ]
                     : null,
-                border:
-                    selected && p.isDark ? Border.all(color: p.border) : null,
+                border: selected && p.isDark
+                    ? Border.all(color: p.border)
+                    : null,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -220,8 +223,9 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
                       style: TextStyle(
                         color: selected ? p.text : p.muted,
                         fontSize: 13,
-                        fontWeight:
-                            selected ? FontWeight.w600 : FontWeight.w500,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -299,24 +303,24 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
   }
 
   Widget _chipRow(List<Widget> chips) => SizedBox(
-        height: 44,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-          children: chips,
-        ),
-      );
+    height: 44,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      children: chips,
+    ),
+  );
 
   // ---------------------------------------------------------------------------
   // Logs
   // ---------------------------------------------------------------------------
 
   static String _levelLabel(LogLevel level) => switch (level) {
-        LogLevel.debug => 'Debug',
-        LogLevel.info => 'Info',
-        LogLevel.warning => 'Warning',
-        LogLevel.error => 'Error',
-      };
+    LogLevel.debug => 'Debug',
+    LogLevel.info => 'Info',
+    LogLevel.warning => 'Warning',
+    LogLevel.error => 'Error',
+  };
 
   Widget _buildLogFilters(ConsoleScope scope) {
     final p = scope.palette;
@@ -360,8 +364,7 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
           ? const EmptyState(
               icon: Icons.receipt_long_outlined,
               title: 'No logs yet',
-              message:
-                  'Logs from print() and DebugConsole.instance\nwill show up here.',
+              message: 'Logs from print() and DebugConsole.instance\nwill show up here.',
             )
           : const EmptyState(
               icon: Icons.search_off,
@@ -373,7 +376,9 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
     return ListView.builder(
       // Newest first, at the top.
       padding: EdgeInsets.only(
-          top: 12, bottom: 4 + MediaQuery.paddingOf(context).bottom),
+        top: 12,
+        bottom: 4 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: visible.length,
       itemBuilder: (context, index) =>
           _LogTile(entry: visible[visible.length - 1 - index]),
@@ -441,8 +446,7 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
           ? const EmptyState(
               icon: Icons.swap_vert,
               title: 'No requests yet',
-              message:
-                  'HTTP requests from package:http, Dio and\nImage.network will show up here.',
+              message: 'HTTP requests from package:http, Dio and\nImage.network will show up here.',
             )
           : const EmptyState(
               icon: Icons.search_off,
@@ -454,7 +458,9 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
     return ListView.builder(
       // Newest first, at the top.
       padding: EdgeInsets.only(
-          top: 12, bottom: 4 + MediaQuery.paddingOf(context).bottom),
+        top: 12,
+        bottom: 4 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: visible.length,
       itemBuilder: (context, index) =>
           _NetworkTile(entry: visible[visible.length - 1 - index]),
@@ -533,85 +539,92 @@ class _NetworkTile extends StatelessWidget {
     final scope = ConsoleScope.of(context);
     final p = scope.palette;
     final statusColor = p.status(entry);
+    final methodColor = p.method(entry.method);
     final failed =
         entry.status == NetworkStatus.failed || (entry.statusCode ?? 0) >= 500;
-    final path = entry.uri.hasQuery
-        ? '${entry.uri.path}?${entry.uri.query}'
-        : entry.uri.path;
     final duration = entry.duration;
-    final meta = [
+    final details = [
+      formatTime(entry.startTime),
       if (duration != null) formatDuration(duration),
       if (entry.status == NetworkStatus.completed)
         formatBytes(entry.responseSize),
-    ].join('  ·  ');
+    ].join('  •  ');
 
     return ConsoleCard(
       accent: statusColor,
       highlight: failed,
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-            builder: (_) => NetworkDetailPage(entry: entry)),
+          builder: (_) => NetworkDetailPage(entry: entry),
+        ),
       ),
       onLongPress: () => scope.copy(entry.uri.toString(), 'Copied URL'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Pill(label: entry.method, color: p.method(entry.method)),
-              const SizedBox(width: 8),
-              NetworkStatusLabel(entry: entry, color: statusColor),
-              if (meta.isNotEmpty) ...[
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    meta,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: p.muted, fontSize: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    if (entry.status == NetworkStatus.failed) ...[
+                      Icon(Icons.error_outline, size: 17, color: p.error),
+                      const SizedBox(width: 6),
+                    ],
+                    Text(
+                      entry.method,
+                      style: TextStyle(
+                        color: methodColor,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    _StatusBadge(entry: entry, color: statusColor),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  entry.uri.toString(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: consoleMono.copyWith(
+                    color: p.text,
+                    fontSize: 13,
+                    height: 1.4,
                   ),
                 ),
+                const SizedBox(height: 6),
+                Text(details, style: TextStyle(color: p.muted, fontSize: 12)),
               ],
-              const Spacer(),
-              Icon(Icons.chevron_right, size: 18, color: p.muted),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Text(
-              path.isEmpty ? '/' : path,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: consoleMono.copyWith(
-                color: p.text,
-                fontSize: 13,
-                height: 1.4,
-              ),
             ),
           ),
-          const SizedBox(height: 2),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  entry.uri.host,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: p.muted, fontSize: 12),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: Text(
-                  formatTime(entry.startTime),
-                  style: consoleMono.copyWith(color: p.muted, fontSize: 11.5),
-                ),
-              ),
-            ],
-          ),
+          const SizedBox(width: 4),
+          Icon(Icons.chevron_right, size: 20, color: p.muted),
         ],
       ),
+    );
+  }
+}
+
+/// Status code in a small tinted box: "200", "404", "Pending", "Failed".
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.entry, required this.color});
+
+  final NetworkEntry entry;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: NetworkStatusLabel(entry: entry, color: color, fontSize: 12),
     );
   }
 }

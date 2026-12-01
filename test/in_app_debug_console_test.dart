@@ -186,11 +186,11 @@ void main() {
       await tester.tap(find.text('Network'));
       await tester.pumpAndSettle();
 
-      expect(find.text('/users?page=2'), findsOneWidget);
-      expect(find.text('/login'), findsOneWidget);
+      expect(find.text('https://api.example.com/users?page=2'), findsOneWidget);
+      expect(find.text('https://api.example.com/login'), findsOneWidget);
       expect(find.text('Failed'), findsWidgets);
 
-      await tester.tap(find.text('/users?page=2'));
+      await tester.tap(find.text('https://api.example.com/users?page=2'));
       await tester.pumpAndSettle();
       expect(find.text('Request'), findsOneWidget);
       expect(find.text('https://api.example.com/users?page=2'), findsOneWidget);

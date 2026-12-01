@@ -130,8 +130,10 @@ class ConsoleFilterChip extends StatelessWidget {
                     Container(
                       width: 8,
                       height: 8,
-                      decoration:
-                          BoxDecoration(color: color, shape: BoxShape.circle),
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                     const SizedBox(width: 7),
                   ],
@@ -253,7 +255,9 @@ class ConsoleCard extends StatelessWidget {
         child: Material(
           color: highlight
               ? Color.alphaBlend(
-                  accent.withValues(alpha: p.isDark ? 0.10 : 0.05), p.card)
+                  accent.withValues(alpha: p.isDark ? 0.10 : 0.05),
+                  p.card,
+                )
               : p.card,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
@@ -384,8 +388,11 @@ class MutedText extends StatelessWidget {
     final p = ConsoleScope.of(context).palette;
     return Text(
       text,
-      style:
-          TextStyle(color: p.muted, fontSize: 13, fontStyle: FontStyle.italic),
+      style: TextStyle(
+        color: p.muted,
+        fontSize: 13,
+        fontStyle: FontStyle.italic,
+      ),
     );
   }
 }

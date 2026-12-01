@@ -36,7 +36,11 @@ class LogDetailPage extends StatelessWidget {
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
-            16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
+          16,
+          16,
+          16,
+          16 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           Row(
             children: [
@@ -152,7 +156,10 @@ class NetworkDetailPage extends StatelessWidget {
                   children: [
                     _SummaryStrip(entry: entry),
                     const TabBar(
-                      tabs: [Tab(text: 'Request'), Tab(text: 'Response')],
+                      tabs: [
+                        Tab(text: 'Request'),
+                        Tab(text: 'Response'),
+                      ],
                     ),
                   ],
                 ),
@@ -199,7 +206,7 @@ class _SummaryStrip extends StatelessWidget {
         entry.status == NetworkStatus.completed
             ? formatBytes(entry.responseSize)
             : '…',
-        null
+        null,
       ),
       ('Started', formatTime(entry.startTime), null),
     ];
@@ -257,9 +264,11 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = body;
     if (text == null) {
-      return MutedText(size == 0
-          ? 'No body'
-          : 'Binary content (${formatBytes(size)}), not shown');
+      return MutedText(
+        size == 0
+            ? 'No body'
+            : 'Binary content (${formatBytes(size)}), not shown',
+      );
     }
     final pretty = prettyBody(text);
     return Column(
@@ -267,7 +276,8 @@ class _Body extends StatelessWidget {
       children: [
         if (truncated) ...[
           MutedText(
-              'Large body: showing the first part of ${formatBytes(size)}.'),
+            'Large body: showing the first part of ${formatBytes(size)}.',
+          ),
           const SizedBox(height: 8),
         ],
         CodeText(pretty),
@@ -308,8 +318,9 @@ class _RequestTab extends StatelessWidget {
         ),
         SectionCard(
           title: 'Body',
-          copyText:
-              entry.requestBody == null ? null : prettyBody(entry.requestBody!),
+          copyText: entry.requestBody == null
+              ? null
+              : prettyBody(entry.requestBody!),
           child: _Body(
             body: entry.requestBody,
             size: entry.requestSize,
