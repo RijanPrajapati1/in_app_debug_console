@@ -113,7 +113,8 @@ class _InfoTabState extends State<InfoTab> {
             f.rasterDuration.inMicroseconds / 1000 > budgetMs)
         .length;
     final idle = _lastFrameBatch == null ||
-        DateTime.now().difference(_lastFrameBatch!) > const Duration(seconds: 2);
+        DateTime.now().difference(_lastFrameBatch!) >
+            const Duration(seconds: 2);
 
     Color timeColor(double ms) => ms > budgetMs
         ? p.error
@@ -195,7 +196,8 @@ class _InfoTabState extends State<InfoTab> {
           copyText: section(app),
           child: Column(
             children: [
-              for (final e in app.entries) InfoRow(label: e.key, value: e.value),
+              for (final e in app.entries)
+                InfoRow(label: e.key, value: e.value),
             ],
           ),
         ),

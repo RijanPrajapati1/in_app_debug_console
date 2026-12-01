@@ -202,9 +202,8 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
                         ),
                       ]
                     : null,
-                border: selected && p.isDark
-                    ? Border.all(color: p.border)
-                    : null,
+                border:
+                    selected && p.isDark ? Border.all(color: p.border) : null,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -539,8 +538,8 @@ class _NetworkTile extends StatelessWidget {
     final scope = ConsoleScope.of(context);
     final p = scope.palette;
     final statusColor = p.status(entry);
-    final failed = entry.status == NetworkStatus.failed ||
-        (entry.statusCode ?? 0) >= 500;
+    final failed =
+        entry.status == NetworkStatus.failed || (entry.statusCode ?? 0) >= 500;
     final path = entry.uri.hasQuery
         ? '${entry.uri.path}?${entry.uri.query}'
         : entry.uri.path;

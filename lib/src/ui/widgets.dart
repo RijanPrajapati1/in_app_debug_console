@@ -312,7 +312,8 @@ class MutedText extends StatelessWidget {
     final p = ConsoleScope.of(context).palette;
     return Text(
       text,
-      style: TextStyle(color: p.muted, fontSize: 13, fontStyle: FontStyle.italic),
+      style:
+          TextStyle(color: p.muted, fontSize: 13, fontStyle: FontStyle.italic),
     );
   }
 }

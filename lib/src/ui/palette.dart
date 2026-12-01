@@ -136,7 +136,8 @@ class ConsolePalette {
           unselectedLabelColor: p.muted,
           indicatorColor: p.accent,
           dividerColor: p.border,
-          labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          labelStyle:
+              const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           unselectedLabelStyle:
               const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
         ),

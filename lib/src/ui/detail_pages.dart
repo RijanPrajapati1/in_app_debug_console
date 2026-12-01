@@ -266,7 +266,8 @@ class _Body extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (truncated) ...[
-          MutedText('Large body: showing the first part of ${formatBytes(size)}.'),
+          MutedText(
+              'Large body: showing the first part of ${formatBytes(size)}.'),
           const SizedBox(height: 8),
         ],
         CodeText(pretty),
@@ -307,9 +308,8 @@ class _RequestTab extends StatelessWidget {
         ),
         SectionCard(
           title: 'Body',
-          copyText: entry.requestBody == null
-              ? null
-              : prettyBody(entry.requestBody!),
+          copyText:
+              entry.requestBody == null ? null : prettyBody(entry.requestBody!),
           child: _Body(
             body: entry.requestBody,
             size: entry.requestSize,
@@ -351,8 +351,7 @@ class _ResponseTab extends StatelessWidget {
           SectionCard(
             title: 'Headers (${entry.responseHeaders.length})',
             copyText: _headersText(entry.responseHeaders),
-            child:
-                KeyValueList(entry.responseHeaders, emptyText: 'No headers'),
+            child: KeyValueList(entry.responseHeaders, emptyText: 'No headers'),
           ),
           SectionCard(
             title: 'Body',

@@ -24,8 +24,8 @@ class _CaptureOverrides extends HttpOverrides {
 
   @override
   HttpClient createHttpClient(SecurityContext? context) {
-    final inner = previous?.createHttpClient(context) ??
-        super.createHttpClient(context);
+    final inner =
+        previous?.createHttpClient(context) ?? super.createHttpClient(context);
     return _CaptureHttpClient(inner, console);
   }
 }
@@ -334,8 +334,7 @@ class _CaptureRequest implements HttpClientRequest {
 // Response
 // -----------------------------------------------------------------------------
 
-class _CaptureResponse extends Stream<List<int>>
-    implements HttpClientResponse {
+class _CaptureResponse extends Stream<List<int>> implements HttpClientResponse {
   _CaptureResponse(this._inner, this._entry, this._console);
 
   final HttpClientResponse _inner;

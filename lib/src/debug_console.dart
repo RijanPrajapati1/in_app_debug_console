@@ -115,7 +115,8 @@ class DebugConsole extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   /// Logs screen changes. Add it to `MaterialApp.navigatorObservers`.
-  late final NavigatorObserver navigatorObserver = DebugConsoleRouteObserver(this);
+  late final NavigatorObserver navigatorObserver =
+      DebugConsoleRouteObserver(this);
 
   // ---------------------------------------------------------------------------
 
