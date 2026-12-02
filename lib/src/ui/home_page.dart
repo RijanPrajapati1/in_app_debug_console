@@ -10,7 +10,7 @@ import 'scope.dart';
 import 'tools_tab.dart';
 import 'widgets.dart';
 
-enum ConsoleTab { logs, network, info, tools }
+enum ConsoleTab { network, logs, info, tools }
 
 enum _NetworkFilter { all, success, redirect, clientError, serverError, failed }
 
@@ -23,7 +23,7 @@ class ConsoleHomePage extends StatefulWidget {
 }
 
 class _ConsoleHomePageState extends State<ConsoleHomePage> {
-  ConsoleTab _tab = ConsoleTab.logs;
+  ConsoleTab _tab = ConsoleTab.network;
   final _search = TextEditingController();
   LogLevel? _level;
   _NetworkFilter _networkFilter = _NetworkFilter.all;
@@ -164,6 +164,7 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
           ConsoleIconButton(
             icon: Icons.close,
             tooltip: 'Close',
+            color: p.error,
             onPressed: scope.onClose,
           ),
         ],
@@ -258,8 +259,8 @@ class _ConsoleHomePageState extends State<ConsoleHomePage> {
       ),
       child: Row(
         children: [
-          tab(ConsoleTab.logs, 'Logs', Icons.notes, errors),
           tab(ConsoleTab.network, 'Network', Icons.swap_vert, failedRequests),
+          tab(ConsoleTab.logs, 'Logs', Icons.notes, errors),
           tab(ConsoleTab.info, 'Info', Icons.info_outline, 0),
           tab(ConsoleTab.tools, 'Tools', Icons.tune, 0),
         ],

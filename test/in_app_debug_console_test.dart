@@ -63,6 +63,12 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> openLogs(WidgetTester tester) async {
+      await openConsole(tester);
+      await tester.tap(find.text('Logs'));
+      await tester.pumpAndSettle();
+    }
+
     Future<void> pressBack(WidgetTester tester) async {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -73,7 +79,7 @@ void main() {
         ..i('info message')
         ..w('warning message');
       await tester.pumpWidget(app(console));
-      await openConsole(tester);
+      await openLogs(tester);
 
       expect(find.text('info message'), findsOneWidget);
       expect(find.text('warning message'), findsOneWidget);
@@ -99,7 +105,7 @@ void main() {
       final console = DebugConsole()
         ..e('Payment failed', StateError('card declined'));
       await tester.pumpWidget(app(console));
-      await openConsole(tester);
+      await openLogs(tester);
 
       await tester.tap(find.text('Payment failed'));
       await tester.pumpAndSettle();
@@ -142,7 +148,7 @@ void main() {
         ..i('older log')
         ..i('newer log');
       await tester.pumpWidget(app(console));
-      await openConsole(tester);
+      await openLogs(tester);
 
       expect(
         tester.getTopLeft(find.text('newer log')).dy,
@@ -153,7 +159,7 @@ void main() {
     testWidgets('new logs appear while the console is open', (tester) async {
       final console = DebugConsole();
       await tester.pumpWidget(app(console));
-      await openConsole(tester);
+      await openLogs(tester);
 
       console.e('late error');
       await tester.pumpAndSettle();
