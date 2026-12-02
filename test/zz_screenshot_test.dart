@@ -15,7 +15,9 @@ const fonts =
 Future<void> loadFont(String family, List<String> files) async {
   final loader = FontLoader(family);
   for (final f in files) {
-    loader.addFont(Future.value(ByteData.sublistView(File(f).readAsBytesSync())));
+    loader.addFont(
+      Future.value(ByteData.sublistView(File(f).readAsBytesSync())),
+    );
   }
   await loader.load();
 }
@@ -45,26 +47,33 @@ void main() {
     final t = DateTime(2026, 12, 1, 21, 3, 13, 120);
     const base = 'http://10.0.2.2:4000/api/v1';
 
-    NetworkEntry ok(String method, String path, int code, int ms, int size,
-            {String? body, String? requestBody}) =>
+    NetworkEntry ok(
+      String method,
+      String path,
+      int code,
+      int ms,
+      int size, {
+      String? body,
+      String? requestBody,
+    }) =>
         NetworkEntry(
-          method: method,
-          uri: Uri.parse('$base$path'),
-          startTime: t,
-          requestHeaders: {
-            'accept': 'application/json',
-            'authorization': 'Bearer xxxxxxxxxxxxxxxx',
-            if (requestBody != null) 'content-type': 'application/json',
-          },
-        )
+            method: method,
+            uri: Uri.parse('$base$path'),
+            startTime: t,
+            requestHeaders: {
+              'accept': 'application/json',
+              'authorization': 'Bearer xxxxxxxxxxxxxxxx',
+              if (requestBody != null) 'content-type': 'application/json',
+            },
+          )
           ..requestBody = requestBody
           ..requestSize = requestBody?.length ?? 0
           ..statusCode = code
           ..reasonPhrase = code == 200
               ? 'OK'
               : code == 201
-                  ? 'Created'
-                  : 'Unauthorized'
+              ? 'Created'
+              : 'Unauthorized'
           ..responseHeaders = {
             'content-type': 'application/json; charset=utf-8',
             'x-powered-by': 'Express',
@@ -81,41 +90,62 @@ void main() {
     console
       ..addNetworkEntry(failed('/posts'))
       ..addNetworkEntry(failed('/rides?category=riding&limit=100'))
-      ..addNetworkEntry(ok('POST', '/auth/login', 401, 88, 40,
+      ..addNetworkEntry(
+        ok(
+          'POST',
+          '/auth/login',
+          401,
+          88,
+          40,
           body: '{"errors":["Invalid login credentials"]}',
-          requestBody: '{"email":"someone@example.com","password":"••••"}'))
-      ..addNetworkEntry(ok('POST', '/rides', 201, 212, 180,
-          requestBody: '{"title":"Morning ride","distanceKm":24}'))
+          requestBody: '{"email":"someone@example.com","password":"••••"}',
+        ),
+      )
+      ..addNetworkEntry(
+        ok(
+          'POST',
+          '/rides',
+          201,
+          212,
+          180,
+          requestBody: '{"title":"Morning ride","distanceKm":24}',
+        ),
+      )
       ..addNetworkEntry(ok('GET', '/notifications', 200, 143, 1320))
-      ..addNetworkEntry(ok(
+      ..addNetworkEntry(
+        ok(
           'GET',
           '/places/nearby?lat=27.7154&lng=85.3123&radiusKm=100.0&active=true',
           200,
           489,
           102,
-          body:
-              '{"success":true,"data":[{"id":12,"name":"Nagarkot View Tower","distanceKm":21.4}],"meta":{"page":1,"total":1}}'));
+          body: '{"success":true,"data":[{"id":12,"name":"Nagarkot View Tower","distanceKm":21.4}],"meta":{"page":1,"total":1}}',
+        ),
+      );
 
     final boundary = GlobalKey();
-    await tester.pumpWidget(RepaintBoundary(
-      key: boundary,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamily: 'Roboto'),
-        builder: (context, child) => DebugConsoleOverlay(
-          console: console,
-          themeMode: ConsoleThemeMode.light,
-          child: child!,
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: boundary,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(fontFamily: 'Roboto'),
+          builder: (context, child) => DebugConsoleOverlay(
+            console: console,
+            themeMode: ConsoleThemeMode.light,
+            child: child!,
+          ),
+          home: const Scaffold(),
         ),
-        home: const Scaffold(),
       ),
-    ));
+    );
 
     Future<void> shot(String name) async {
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
-        final render = boundary.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
+        final render =
+            boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
         final image = await render.toImage(pixelRatio: 1.5);
         final data = await image.toByteData(format: ui.ImageByteFormat.png);
         File('$outDir/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
@@ -132,5 +162,5 @@ void main() {
 
     await tester.tap(find.text('Response'));
     await shot('6_response');
-  });
+  }, skip: outDir.isEmpty); // run with --dart-define=OUT=<dir>
 }
