@@ -2,6 +2,10 @@
 
 See your logs, `print()` output and errors directly inside your running Flutter app. Useful when testing on a real device without a computer attached.
 
+<p>
+<img src="https://raw.githubusercontent.com/RijanPrajapati1/in_app_debug_console/main/screenshots/network.webp" width="160" alt="Network tab"> <img src="https://raw.githubusercontent.com/RijanPrajapati1/in_app_debug_console/main/screenshots/request.webp" width="160" alt="Request details"> <img src="https://raw.githubusercontent.com/RijanPrajapati1/in_app_debug_console/main/screenshots/logs_dark.webp" width="160" alt="Logs tab, dark mode"> <img src="https://raw.githubusercontent.com/RijanPrajapati1/in_app_debug_console/main/screenshots/info.webp" width="160" alt="Info tab"> <img src="https://raw.githubusercontent.com/RijanPrajapati1/in_app_debug_console/main/screenshots/tools.webp" width="160" alt="Tools tab">
+</p>
+
 ## Features
 
 - Draggable button that opens a full-screen console
@@ -17,7 +21,7 @@ See your logs, `print()` output and errors directly inside your running Flutter 
 
 ```yaml
 dependencies:
-  in_app_debug_console: ^1.0.0
+  in_app_debug_console: ^1.0.1
 ```
 
 ## Usage

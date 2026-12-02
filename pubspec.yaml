@@ -1,8 +1,27 @@
 name: in_app_debug_console
 description: An in-app debug console for Flutter. Logs, network requests, device info, performance and debug tools inside your running app.
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/RijanPrajapati1/in_app_debug_console
 issue_tracker: https://github.com/RijanPrajapati1/in_app_debug_console/issues
+
+topics:
+  - debugging
+  - logging
+  - network
+  - devtools
+  - console
+
+screenshots:
+  - description: Network tab with successful, client error and failed requests.
+    path: screenshots/network.webp
+  - description: Request details with URL, headers and body.
+    path: screenshots/request.webp
+  - description: Logs tab in dark mode.
+    path: screenshots/logs_dark.webp
+  - description: Info tab with performance, memory and device details.
+    path: screenshots/info.webp
+  - description: Tools tab with debug switches.
+    path: screenshots/tools.webp
 
 environment:
   sdk: ^3.13.0
