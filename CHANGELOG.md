@@ -1,4 +1,4 @@
-## 0.1.0
+## 1.0.0
 
 - First release.
 - Network tab: records `dart:io` HTTP requests (package:http, Dio, `Image.network`) with headers, bodies, status, timing and size. Status filters and URL search.

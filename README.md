@@ -17,7 +17,7 @@ See your logs, `print()` output and errors directly inside your running Flutter 
 
 ```yaml
 dependencies:
-  in_app_debug_console: ^0.1.0
+  in_app_debug_console: ^1.0.0
 ```
 
 ## Usage
