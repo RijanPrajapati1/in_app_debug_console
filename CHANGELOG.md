@@ -1,3 +1,8 @@
+## 1.0.1
+
+- Add screenshots to the README and pub.dev page.
+- Add pub.dev topics.
+
 ## 1.0.0
 
 - First release.
