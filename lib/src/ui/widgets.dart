@@ -36,11 +36,15 @@ class ConsoleIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.color,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
+
+  /// Icon color. Defaults to the palette's text color.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +52,7 @@ class ConsoleIconButton extends StatelessWidget {
     return IconButton(
       icon: Icon(icon, size: 21),
       tooltip: tooltip,
-      color: p.text,
+      color: color ?? p.text,
       disabledColor: p.text.withValues(alpha: 0.3),
       onPressed: onPressed,
     );

@@ -21,6 +21,8 @@ void main() {
 
     await tester.tap(find.byIcon(flutter_material.Icons.terminal));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Logs'));
+    await tester.pumpAndSettle();
 
     // Search field, detail page app bar and tooltips all need Material
     // localizations.
